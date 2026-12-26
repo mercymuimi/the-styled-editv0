@@ -28,7 +28,7 @@ function Logo() {
   return (
     <div className="flex items-center gap-3">
       <Image
-        src="/images/logo.jpg"
+        src="/images/logo1.jpg"
         alt="The Styled Edit"
         width={42}
         height={42}
