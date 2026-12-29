@@ -3,162 +3,80 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 import { heroLooks } from "@/data/herolooks";
 
+// Visible on phones; on devices with a cursor, shown only on hover or keyboard focus
+const arrow =
+  "absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-(--foreground) backdrop-blur-sm transition-all duration-500 hover:bg-(--primary) hover:text-white [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100";
+
 export default function HeroLookCarousel() {
   const [current, setCurrent] = useState(0);
-
   const look = heroLooks[current];
+  const total = heroLooks.length;
 
-  const previous = () => {
-    setCurrent((prev) =>
-      prev === 0 ? heroLooks.length - 1 : prev - 1
-    );
-  };
-
-  const next = () => {
-    setCurrent((prev) =>
-      prev === heroLooks.length - 1 ? 0 : prev + 1
-    );
-  };
+  const previous = () => setCurrent((i) => (i - 1 + total) % total);
+  const next = () => setCurrent((i) => (i + 1) % total);
 
   return (
-    <div className="w-full">
-      {/* IMAGE FRAME */}
-      <div className="group relative overflow-visible">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={look.id}
-            initial={{ opacity: 0, scale: 1.015 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.99 }}
-            transition={{
-              duration: 0.6,
-              ease: "easeOut",
-            }}
-            className="relative overflow-hidden"
-          >
-            {/* IMAGE — viewport-relative height capped, so it doesn't crop
-                awkwardly on tall/narrow phone screens */}
-            <Image
-              src={look.image}
-              alt={look.title}
-              width={1200}
-              height={1500}
-              priority={current === 0}
-              className="h-[58vh] max-h-140 w-full object-cover transition-transform duration-1000 group-hover:scale-[1.02] sm:h-130 md:h-145"
-            />
+    <div className="group relative h-[58vh] max-h-140 w-full overflow-hidden rounded-3xl bg-(--border) sm:h-130 md:h-145 md:max-h-none">
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={look.id}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6, ease: "easeInOut" }}
+          className="absolute inset-0"
+        >
+          {/* Slow zoom in on hover, slow zoom out on leaving */}
+          <Image
+            src={look.image}
+            alt={look.title}
+            fill
+            priority={current === 0}
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover transition-[scale] duration-[4000ms] ease-out group-hover:scale-108 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
+        </motion.div>
+      </AnimatePresence>
 
-            {/* TOP LABEL — now the look's actual name, not a bare number.
-                These four looks aren't a real sequence, so the name carries
-                more information than "Look 03" would. */}
-            <div className="absolute left-3 top-3 z-20 max-w-[70%] bg-(--background)/90 px-3 py-2 backdrop-blur-sm sm:left-4 sm:top-4 sm:px-4">
-              <span className="text-[9px] uppercase tracking-[0.3em] text-(--foreground)">
-                {look.title}
-              </span>
-            </div>
+      {/* Soft shade so the text stays readable */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-black/75 to-transparent" />
 
-            {/* BOTTOM GRADIENT */}
-            <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-black/80 via-black/25 to-transparent" />
+      {/* Title on the left, button on the right */}
+      <div className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-end justify-between gap-4 p-5 sm:p-6">
+        <h2 className="font-(family-name:--font-playfair) text-2xl text-white sm:text-3xl">
+          {look.title}
+        </h2>
 
-            {/* LOOK DETAILS */}
-            <div className="absolute inset-x-0 bottom-0 z-10 p-5 text-white sm:p-6 md:p-8">
-              <div className="mb-3 flex items-center gap-3">
-                <span className="h-px w-8 bg-white/70" />
-
-                <span className="text-[9px] uppercase tracking-[0.3em] text-white/70">
-                  Featured Look
-                </span>
-              </div>
-
-              <h2 className="font-(--font-playfair) text-2xl leading-none sm:text-3xl md:text-4xl">
-                {look.title}
-              </h2>
-
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75">
-                {look.description}
-              </p>
-            </div>
-
-            {/* PREVIOUS — smaller footprint on mobile */}
-            <button
-              type="button"
-              onClick={previous}
-              aria-label="Previous look"
-              className="absolute left-3 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center border border-white/30 bg-black/10 text-xl font-light text-white backdrop-blur-sm transition-all duration-300 hover:border-white hover:bg-white hover:text-black sm:left-4 sm:h-10 sm:w-10 sm:text-2xl"
-            >
-              ‹
-            </button>
-
-            {/* NEXT */}
-            <button
-              type="button"
-              onClick={next}
-              aria-label="Next look"
-              className="absolute right-3 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center border border-white/30 bg-black/10 text-xl font-light text-white backdrop-blur-sm transition-all duration-300 hover:border-white hover:bg-white hover:text-black sm:right-4 sm:h-10 sm:w-10 sm:text-2xl"
-            >
-              ›
-            </button>
-          </motion.div>
-        </AnimatePresence>
+        <Link
+          href={`/edit/${look.editSlug}#${look.lookId}`}
+          className="group/link inline-flex items-center gap-2 rounded-full bg-(--primary) px-5 py-3 text-[11px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-(--primary-dark)"
+        >
+          View the look
+        </Link>
       </div>
 
-      {/* META BELOW IMAGE */}
-      <div className="mt-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          {/* COUNTER — pure position indicator, not a claimed sequence */}
-          <div className="flex items-center gap-3">
-            <span className="text-[9px] uppercase tracking-[0.3em] text-(--foreground)">
-              {look.number}
-            </span>
+      <button
+        type="button"
+        onClick={previous}
+        aria-label="Previous look"
+        className={`${arrow} left-4`}
+      >
+        <ChevronLeft size={18} />
+      </button>
 
-            <span className="h-px w-8 bg-(--primary)" />
-
-            <span className="text-[9px] uppercase tracking-[0.3em] text-(--muted)">
-              {String(heroLooks.length).padStart(2, "0")}
-            </span>
-          </div>
-
-          {/* VIEW LOOK */}
-          <Link
-            href={`/edit/${look.editSlug}#${look.lookId}`}
-            className="group/link flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] text-(--foreground)"
-          >
-            View the look
-
-            <ArrowUpRight
-              size={13}
-              strokeWidth={1.5}
-              className="transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
-            />
-          </Link>
-        </div>
-
-        {/* PROGRESS — accent color on active bar gives the secondary
-            palette note a small, purposeful moment */}
-        <div className="mt-5 flex gap-2">
-          {heroLooks.map((item, index) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setCurrent(index)}
-              aria-label={`Go to ${item.title}`}
-              className="h-px flex-1 bg-(--foreground)/10"
-            >
-              <span
-                className={`block h-full transition-all duration-500 ${
-                  index === current
-                    ? "bg-(--accent)"
-                    : "bg-transparent"
-                }`}
-              />
-            </button>
-          ))}
-        </div>
-      </div>
+      <button
+        type="button"
+        onClick={next}
+        aria-label="Next look"
+        className={`${arrow} right-4`}
+      >
+        <ChevronRight size={18} />
+      </button>
     </div>
   );
 }

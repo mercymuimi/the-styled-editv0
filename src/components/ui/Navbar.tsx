@@ -4,14 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-import {
-  Search,
-  User,
-  ShoppingBag,
-  Menu,
-  X,
-} from "lucide-react";
+import { Search, User, ShoppingBag, Menu, X } from "lucide-react";
 
 import Container from "./Container";
 
@@ -24,19 +17,27 @@ const links = [
   { label: "Our Story", href: "/about" },
 ];
 
+const actions = [
+  { label: "Search", href: "/search", Icon: Search },
+  { label: "Profile", href: "/profile", Icon: User },
+  { label: "Bag", href: "/cart", Icon: ShoppingBag },
+];
+
+// Crimson to plum to navy, taken from the logo
+const gradient = "bg-linear-to-r from-[#a3124f] via-[#721048] to-[#292874]";
+
 function Logo() {
   return (
     <div className="flex items-center gap-3">
       <Image
         src="/images/logo1.jpg"
-        alt="The Styled Edit"
-        width={42}
-        height={42}
+        alt=""
+        width={44}
+        height={44}
         priority
-        className="rounded-full object-cover"
+        className="h-11 w-11 rounded-full object-cover ring-1 ring-(--primary)/40"
       />
-
-      <span className="font-(--font-playfair) text-[1.65rem] italic leading-none tracking-tight">
+      <span className="font-(--font-playfair) text-[1.65rem] italic leading-none tracking-tight text-(--foreground)">
         TSE
       </span>
     </div>
@@ -46,94 +47,59 @@ function Logo() {
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
 
-  /*
-   * Close mobile navigation whenever
-   * the route changes.
-   */
+  // Stop the page scrolling behind the open mobile menu
   useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  /*
-   * Prevent the page from scrolling behind
-   * the open mobile navigation.
-   */
-  useEffect(() => {
-    if (!open) {
-      document.body.style.overflow = "";
-      return;
-    }
-
-    document.body.style.overflow = "hidden";
-
+    document.body.style.overflow = open ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [open]);
 
-  /*
-   * Determines whether a navigation item
-   * represents the current route.
-   *
-   * This means:
-   *
-   * /edit
-   * /edit/the-creative-edit
-   *
-   * can both activate "Edit".
-   */
-  const isActive = (href: string) => {
-    if (href === "/") {
-      return pathname === "/";
-    }
-
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  const isActive = (href: string) =>
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-(--border) bg-[rgba(248,246,242,0.88)] backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-(--border) bg-(--background)/90 backdrop-blur-xl">
+      {/* Brand colour strip */}
+      <div aria-hidden="true" className={`h-1 ${gradient}`} />
+
       <Container>
         <nav
           className="flex h-20 items-center justify-between lg:h-22"
           aria-label="Main navigation"
         >
-          {/* LOGO */}
-
           <Link
             href="/"
-            aria-label="The Styled Edit — Home"
+            onClick={close}
+            aria-label="The Styled Edit, home"
             className="shrink-0"
           >
             <Logo />
           </Link>
 
-          {/* DESKTOP NAVIGATION */}
-
+          {/* Desktop links */}
           <div className="hidden items-center gap-8 lg:flex xl:gap-10">
             {links.map((link) => {
               const active = isActive(link.href);
 
               return (
                 <Link
-                  key={link.label}
+                  key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className="group relative py-2 text-[12px] uppercase tracking-[0.18em] transition-colors duration-300"
-                  style={{
-                    color: active
-                      ? "var(--foreground)"
-                      : "var(--muted)",
-                  }}
+                  className={`group relative whitespace-nowrap py-2 text-[12px] uppercase tracking-[0.18em] transition-colors duration-300 hover:text-(--primary) ${
+                    active ? "text-(--foreground)" : "text-(--muted)"
+                  }`}
                 >
                   {link.label}
-
                   <span
                     aria-hidden="true"
-                    className={`absolute bottom-0 left-0 h-px bg-(--primary) transition-all duration-300 ${
-                      active
-                        ? "w-full"
-                        : "w-0 group-hover:w-full"
+                    className={`absolute bottom-0 left-0 h-0.5 ${gradient} transition-all duration-300 ${
+                      active ? "w-full" : "w-0 group-hover:w-full"
                     }`}
                   />
                 </Link>
@@ -141,173 +107,103 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* DESKTOP ACTIONS */}
-
+          {/* Desktop actions */}
           <div className="hidden items-center lg:flex">
             <Link
               href="/community"
-              className="bg-(--primary) px-5 py-2.5 text-[10px] uppercase tracking-[0.18em] text-white transition-all duration-300 hover:bg-(--primary-dark)"
+              className={`${gradient} whitespace-nowrap rounded-full px-6 py-3 text-[11px] font-medium uppercase tracking-[0.16em] text-white shadow-(--shadow-soft) transition-all duration-300 hover:-translate-y-0.5 hover:opacity-90`}
             >
               Join Community
             </Link>
 
-            <div className="ml-8 flex items-center gap-5">
-              <Link
-                href="/search"
-                aria-label="Search"
-                className="flex h-9 w-9 items-center justify-center text-(--foreground) transition-colors duration-300 hover:text-(--primary)"
-              >
-                <Search
-                  size={17}
-                  strokeWidth={1.5}
-                />
-              </Link>
-
-              <Link
-                href="/profile"
-                aria-label="Profile"
-                className="flex h-9 w-9 items-center justify-center text-(--foreground) transition-colors duration-300 hover:text-(--primary)"
-              >
-                <User
-                  size={17}
-                  strokeWidth={1.5}
-                />
-              </Link>
-
-              <Link
-                href="/cart"
-                aria-label="Shopping Bag"
-                className="flex h-9 w-9 items-center justify-center text-(--foreground) transition-colors duration-300 hover:text-(--primary)"
-              >
-                <ShoppingBag
-                  size={17}
-                  strokeWidth={1.5}
-                />
-              </Link>
+            <div className="ml-6 flex items-center gap-3 xl:ml-8 xl:gap-5">
+              {actions.map(({ label, href, Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-label={label}
+                  className="flex h-9 w-9 items-center justify-center text-(--foreground) transition-colors duration-300 hover:text-(--primary)"
+                >
+                  <Icon size={18} strokeWidth={1.5} />
+                </Link>
+              ))}
             </div>
           </div>
 
-          {/* MOBILE MENU BUTTON */}
-
+          {/* Mobile menu button */}
           <button
             type="button"
             onClick={() => setOpen((value) => !value)}
-            aria-label={
-              open
-                ? "Close navigation menu"
-                : "Open navigation menu"
-            }
+            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={open}
             aria-controls="mobile-navigation"
-            className="flex h-11 w-11 items-center justify-center text-(--foreground) transition-colors duration-300 hover:text-(--primary) lg:hidden"
+            className="flex h-11 w-11 items-center justify-center text-(--foreground) hover:text-(--primary) lg:hidden"
           >
             {open ? (
-              <X
-                size={22}
-                strokeWidth={1.5}
-              />
+              <X size={22} strokeWidth={1.5} />
             ) : (
-              <Menu
-                size={22}
-                strokeWidth={1.5}
-              />
+              <Menu size={22} strokeWidth={1.5} />
             )}
           </button>
         </nav>
       </Container>
 
-      {/* MOBILE NAVIGATION */}
-
+      {/* Mobile menu */}
       <div
         id="mobile-navigation"
-        className={`overflow-hidden border-t border-(--border) bg-(--background) transition-[max-height,opacity] duration-300 ease-out lg:hidden ${
+        className={`overflow-hidden bg-(--background) transition-all duration-300 ease-out lg:hidden ${
           open
-            ? "max-h-[calc(100vh-80px)] opacity-100"
-            : "max-h-0 opacity-0"
+            ? "visible max-h-[calc(100dvh-84px)] border-t border-(--border) opacity-100"
+            : "invisible max-h-0 opacity-0"
         }`}
-        aria-hidden={!open}
       >
-        <div className="max-h-[calc(100vh-80px)] overflow-y-auto">
+        <div className="max-h-[calc(100dvh-84px)] overflow-y-auto">
           <Container>
             <div className="flex flex-col py-7">
+              {links.map((link) => {
+                const active = isActive(link.href);
 
-              {/* NAV LINKS */}
-
-              <div className="flex flex-col">
-                {links.map((link) => {
-                  const active = isActive(link.href);
-
-                  return (
-                    <Link
-                      key={link.label}
-                      href={link.href}
-                      aria-current={
-                        active ? "page" : undefined
-                      }
-                      className="flex items-center justify-between border-b border-(--border) py-4 text-sm uppercase tracking-[0.18em]"
-                      style={{
-                        color: active
-                          ? "var(--foreground)"
-                          : "var(--muted)",
-                      }}
-                    >
-                      <span>{link.label}</span>
-
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="h-1.5 w-1.5 rounded-full bg-(--primary)"
-                        />
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-
-              {/* COMMUNITY CTA */}
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={close}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center justify-between border-b border-(--border) py-4 text-sm uppercase tracking-[0.18em] ${
+                      active ? "text-(--primary)" : "text-(--muted)"
+                    }`}
+                  >
+                    {link.label}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-(--primary)"
+                      />
+                    )}
+                  </Link>
+                );
+              })}
 
               <Link
                 href="/community"
-                className="mt-7 bg-(--primary) px-5 py-4 text-center text-xs uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:bg-(--primary-dark)"
+                onClick={close}
+                className={`mt-7 ${gradient} rounded-full px-5 py-4 text-center text-xs font-medium uppercase tracking-[0.2em] text-white`}
               >
                 Join Community
               </Link>
 
-              {/* UTILITY LINKS */}
-
               <div className="mt-7 grid grid-cols-3 border-t border-(--border) pt-6">
-                <Link
-                  href="/search"
-                  className="flex flex-col items-center gap-2 border-r border-(--border) text-[10px] uppercase tracking-[0.12em] text-(--muted) transition-colors hover:text-(--primary)"
-                >
-                  <Search
-                    size={17}
-                    strokeWidth={1.5}
-                  />
-                  Search
-                </Link>
-
-                <Link
-                  href="/profile"
-                  className="flex flex-col items-center gap-2 border-r border-(--border) text-[10px] uppercase tracking-[0.12em] text-(--muted) transition-colors hover:text-(--primary)"
-                >
-                  <User
-                    size={17}
-                    strokeWidth={1.5}
-                  />
-                  Profile
-                </Link>
-
-                <Link
-                  href="/cart"
-                  className="flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-(--muted) transition-colors hover:text-(--primary)"
-                >
-                  <ShoppingBag
-                    size={17}
-                    strokeWidth={1.5}
-                  />
-                  Bag
-                </Link>
+                {actions.map(({ label, href, Icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={close}
+                    className="flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-(--muted) hover:text-(--primary)"
+                  >
+                    <Icon size={17} strokeWidth={1.5} />
+                    {label}
+                  </Link>
+                ))}
               </div>
             </div>
           </Container>
